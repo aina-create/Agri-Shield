@@ -440,7 +440,7 @@ Install the following tools:
 
 bash
 
-git clone https://github.com/aina-create/AgriShield.git
+git clone https://github.com/aina-create/Agri-Shield.git
 
 
 2. Navigate to the Project
