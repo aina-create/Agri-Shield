@@ -541,10 +541,10 @@ Developed as a B.Tech Computer Science and Engineering Major Project.
 
 Team Members:
 
-1. [Aarya O A]
-2. [Abhinandana A M]
-3. [Aina Thomas]
-4. [Anju E K]
+1. Aarya O A
+2. Abhinandana A M
+3. Aina Thomas
+4. Anju E K
 
 University: APJ Abdul Kalam Technological University (KTU)
 
