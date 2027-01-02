@@ -16,6 +16,7 @@ __pycache__/
 *.sqlite
 *.sqlite3
 uploads/
+ai-engine/models/*.pt
 
 # Frontend
 frontend/node_modules/

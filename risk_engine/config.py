@@ -15,7 +15,10 @@ NIGHT_START_HOUR = 18
 NIGHT_END_HOUR = 6
 
 # Ordered from lowest to highest severity.
-THREAT_LEVELS: tuple[str, ...] = ("low", "medium", "high", "critical")
+THREAT_LEVELS: tuple[str, ...] = ("none", "low", "medium", "high", "critical")
+
+# Label returned when the real detector finds no supported target animal.
+NO_TARGET_SPECIES = "no target animal detected"
 
 # Supported wildlife species (canonical lowercase labels).
 SUPPORTED_SPECIES: tuple[str, ...] = ("elephant", "wild boar", "monkey", "deer")

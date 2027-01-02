@@ -38,6 +38,11 @@ class Settings(BaseSettings):
     device_offline_after_minutes: int = 5
     alert_cooldown_minutes: int = 5
 
+    # AI detector settings: "yolo" (real Ultralytics COCO model) or "mock"
+    ai_detector_mode: str = "yolo"
+    ai_model_name: str = "yolo11n.pt"
+    ai_confidence_floor: float = 0.25
+
     seed_demo_email: str = "farmer@agrishield.local"
     seed_demo_password: str = "DemoPassword123!"
 

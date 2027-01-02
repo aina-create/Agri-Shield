@@ -11,12 +11,16 @@ from app.core.config import get_settings
 from app.core.database import get_db
 from app.core.time_utils import utcnow
 from app.routes.auth import router as auth_router
+from app.routes.detections import router as detections_router
+from app.routes.devices import router as devices_router
+from app.routes.farms import router as farms_router
+from app.routes.identify import router as identify_router
 
 settings = get_settings()
 
 app = FastAPI(
     title=settings.app_name,
-    version="0.2.0",
+    version="0.3.0",
     description="AI + IoT + GIS wildlife intrusion detection backend",
 )
 
@@ -29,6 +33,10 @@ app.add_middleware(
 )
 
 app.include_router(auth_router)
+app.include_router(farms_router)
+app.include_router(devices_router)
+app.include_router(detections_router)
+app.include_router(identify_router)
 
 
 @app.get("/api/health", tags=["health"])

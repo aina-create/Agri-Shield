@@ -1,17 +1,28 @@
+
 """Pydantic schemas for authentication endpoints."""
 
 from __future__ import annotations
 
+import re
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+
+def validate_email(value: str) -> str:
+    cleaned = value.strip().lower()
+
+    if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", cleaned):
+        raise ValueError("Invalid email address")
+
+    return cleaned
 
 
 class RegisterRequest(BaseModel):
     """Public registration payload. Role cannot be supplied by clients."""
 
     name: str = Field(..., min_length=1, max_length=120)
-    email: EmailStr
+    email: str
     password: str = Field(..., min_length=8, max_length=128)
 
     @field_validator("name")
@@ -24,18 +35,18 @@ class RegisterRequest(BaseModel):
 
     @field_validator("email")
     @classmethod
-    def normalize_email(cls, value: EmailStr) -> str:
-        return str(value).strip().lower()
+    def normalize_email(cls, value: str) -> str:
+        return validate_email(value)
 
 
 class LoginRequest(BaseModel):
-    email: EmailStr
+    email: str
     password: str = Field(..., min_length=1, max_length=128)
 
     @field_validator("email")
     @classmethod
-    def normalize_email(cls, value: EmailStr) -> str:
-        return str(value).strip().lower()
+    def normalize_email(cls, value: str) -> str:
+        return validate_email(value)
 
 
 class UserResponse(BaseModel):

@@ -102,6 +102,19 @@ def evaluate_detection(
 ) -> ThreatEvaluation:
     """Evaluate a detection against all configured threat and alert rules."""
     canonical = normalize_species(species)
+    night = is_night_time(detected_at_utc)
+
+    if canonical == config.NO_TARGET_SPECIES:
+        return ThreatEvaluation(
+            species=config.NO_TARGET_SPECIES,
+            confidence=0.0,
+            is_night=night,
+            base_threat_level="none",
+            threat_level="none",
+            threshold=0.0,
+            should_alert=False,
+        )
+
     base, final, night = calculate_threat_level(canonical, detected_at_utc)
     threshold = get_alert_threshold(canonical)
     return ThreatEvaluation(
