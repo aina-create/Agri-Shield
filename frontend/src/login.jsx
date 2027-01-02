@@ -9,6 +9,7 @@ import {
   ShieldCheck,
   UserRound,
 } from "lucide-react";
+import { authApi, saveToken } from "./api/client";
 
 function Login({ onLogin }) {
   const [mode, setMode] = useState("signin");
@@ -19,6 +20,7 @@ function Login({ onLogin }) {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [remember, setRemember] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
@@ -30,27 +32,7 @@ function Login({ onLogin }) {
     setConfirmPassword("");
   }
 
-  function readAccounts() {
-    let accounts;
-
-    try {
-      accounts = JSON.parse(
-        window.localStorage.getItem("agrishield_accounts") || "[]",
-      );
-    } catch {
-      setError("Saved accounts could not be read. Please clear your browser data and try again.");
-      return null;
-    }
-
-    if (!Array.isArray(accounts)) {
-      setError("Saved accounts could not be read. Please clear your browser data and try again.");
-      return null;
-    }
-
-    return accounts;
-  }
-
-  function handleSignUp(event) {
+  async function handleSignUp(event) {
     event.preventDefault();
     setError("");
     setSuccess("");
@@ -70,46 +52,26 @@ function Login({ onLogin }) {
       return;
     }
 
-    const accounts = readAccounts();
-
-    if (!accounts) return;
-
-    const normalizedEmail = email.trim().toLowerCase();
-    const existingAccount = accounts.find(
-      (account) =>
-        typeof account?.email === "string" &&
-        account.email.toLowerCase() === normalizedEmail,
-    );
-
-    if (existingAccount) {
-      setError("An account with this email already exists. Please sign in.");
-      return;
-    }
-
-    const newAccount = {
-      name: name.trim(),
-      email: normalizedEmail,
-      password,
-    };
-
+    setSubmitting(true);
     try {
-      window.localStorage.setItem(
-        "agrishield_accounts",
-        JSON.stringify([...accounts, newAccount]),
-      );
-    } catch {
-      setError("Your account couldn't be saved. Please enable browser storage and try again.");
-      return;
+      await authApi.register({
+        name: name.trim(),
+        email: email.trim().toLowerCase(),
+        password,
+      });
+      setMode("signin");
+      setName("");
+      setPassword("");
+      setConfirmPassword("");
+      setSuccess("Your account is ready. Sign in to continue.");
+    } catch (err) {
+      setError(err.message || "Unable to create account. Please try again.");
+    } finally {
+      setSubmitting(false);
     }
-
-    setMode("signin");
-    setName("");
-    setPassword("");
-    setConfirmPassword("");
-    setSuccess("Your account is ready. Sign in to continue.");
   }
 
-  function handleSignIn(event) {
+  async function handleSignIn(event) {
     event.preventDefault();
     setError("");
     setSuccess("");
@@ -119,31 +81,20 @@ function Login({ onLogin }) {
       return;
     }
 
-    const accounts = readAccounts();
-
-    if (!accounts) return;
-
-    const normalizedEmail = email.trim().toLowerCase();
-    const account = accounts.find(
-      (item) =>
-        typeof item?.email === "string" &&
-        item.email.toLowerCase() === normalizedEmail &&
-        item.password === password,
-    );
-
-    if (!account) {
-      setError("That email and password don't match an account. Please try again.");
-      return;
-    }
-
+    setSubmitting(true);
     try {
-      onLogin({
-        name: account.name,
-        email: account.email,
-        remember,
+      const data = await authApi.login({
+        email: email.trim().toLowerCase(),
+        password,
       });
-    } catch {
-      setError("We couldn't save your sign-in on this device. Please enable browser storage and try again.");
+      saveToken(data.access_token, remember);
+      onLogin(data.user);
+    } catch (err) {
+      setError(
+        err.message || "That email and password don't match an account. Please try again.",
+      );
+    } finally {
+      setSubmitting(false);
     }
   }
 
@@ -211,6 +162,7 @@ function Login({ onLogin }) {
               aria-controls="auth-form"
               className={isSignIn ? "active" : ""}
               onClick={() => switchMode("signin")}
+              disabled={submitting}
             >
               Sign in
             </button>
@@ -222,6 +174,7 @@ function Login({ onLogin }) {
               aria-controls="auth-form"
               className={!isSignIn ? "active" : ""}
               onClick={() => switchMode("signup")}
+              disabled={submitting}
             >
               Create account
             </button>
@@ -350,15 +303,19 @@ function Login({ onLogin }) {
               </p>
             )}
 
-            <button type="submit" className="login-button">
-              {isSignIn ? "Sign in to AgriShield" : "Create my account"}
-              <ArrowRight size={18} aria-hidden="true" />
+            <button type="submit" className="login-button" disabled={submitting}>
+              {submitting
+                ? "Please wait..."
+                : isSignIn
+                  ? "Sign in to AgriShield"
+                  : "Create my account"}
+              {!submitting && <ArrowRight size={18} aria-hidden="true" />}
             </button>
           </form>
 
           <p className="login-demo-note">
-            Demo access only. Accounts are stored in this browser; connect a
-            secure authentication service before production use.
+            Secured with AgriShield API authentication. New public sign-ups
+            start with a standard farmer account.
           </p>
 
           <div className="login-footer">

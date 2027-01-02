@@ -14,7 +14,9 @@ from app.core.config import get_settings
 from app.core.database import get_db
 from app.core.deps import get_current_device, get_current_user
 from app.core.time_utils import ensure_utc, utcnow
+from app.core.ws_manager import alert_ws_manager
 from app.models import Alert, AlertStatus, Detection, Device, Farm, User, VerificationStatus
+from app.routes.alerts import serialize_alert
 from app.routes.farms import get_owned_farm
 from app.schemas.detection import (
     DetectionCreateResponse,
@@ -233,6 +235,19 @@ async def create_detection(
         raise
 
     db.refresh(detection)
+
+    if alert_created and created_alert is not None:
+        owner_id = db.scalar(select(Farm.owner_id).where(Farm.id == device.farm_id))
+        if owner_id is not None:
+            db.refresh(created_alert)
+            await alert_ws_manager.send_to_user(
+                owner_id,
+                {
+                    "type": "alert.created",
+                    "alert": serialize_alert(created_alert).model_dump(mode="json"),
+                },
+            )
+
     return DetectionCreateResponse(
         **serialize_detection(detection).model_dump(),
         detector=str(prediction.get("detector", "unknown")),
